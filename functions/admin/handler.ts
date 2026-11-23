@@ -1,3 +1,4 @@
+import { adminGuard } from "../middleware/admin-guard.ts";
 import { Hono } from "hono";
 
 interface Env {
@@ -5,6 +6,7 @@ interface Env {
 }
 
 const admin = new Hono<{ Bindings: Env }>();
+admin.use("*", adminGuard());
 const ADMIN_TIME_ZONE = "Australia/Sydney";
 
 const aetFormatter = new Intl.DateTimeFormat("en-AU", {
@@ -1429,9 +1431,7 @@ admin.post("/users/:id/status", async (c) => {
   }
 
   const now = new Date().toISOString();
-  const actor = (c.req.header("Cf-Access-Authenticated-User-Email") ??
-    c.req.header("CF-Access-Authenticated-User-Email") ??
-    "admin") as string;
+  const actor = (c.get("adminEmail" as never) as string | undefined) ?? "unknown";
   const actorIp = c.req.header("CF-Connecting-IP") ?? null;
 
   const res = await c.env.DB.prepare(
