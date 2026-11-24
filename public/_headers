@@ -42,3 +42,9 @@
 
 /insights.js
   Cache-Control: public, max-age=300, must-revalidate
+
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Strict-Transport-Security: max-age=15552000
+  Permissions-Policy: geolocation=(self), camera=(), microphone=()

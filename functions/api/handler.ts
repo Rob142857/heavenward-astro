@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { authMiddleware } from "../middleware/auth.js";
+import { authMiddleware } from "../middleware/auth.ts";
 import { readSwitch, writeSwitch } from "../mcp/oauth.ts";
 
 interface Env {
@@ -18,6 +18,21 @@ interface JWTUser {
 type Variables = { user: JWTUser };
 
 const api = new Hono<{ Bindings: Env; Variables: Variables }>();
+
+// Cookie writes must come from the app itself (SameSite=Lax does not stop sibling
+// incitat.io hosts). Browsers always send Origin on cross-origin writes.
+api.use("*", async (c, next) => {
+  if (c.req.method !== "GET" && c.req.method !== "HEAD") {
+    const origin = c.req.header("Origin");
+    if (origin) {
+      const host = new URL(origin).hostname;
+      if (origin !== new URL(c.req.url).origin && host !== "sky.incitat.io") {
+        return c.json({ ok: false, error: "forbidden_origin" }, 403);
+      }
+    }
+  }
+  await next();
+});
 
 api.use("*", authMiddleware);
 
@@ -49,8 +64,15 @@ api.get("/prefs", async (c) => {
 
 api.put("/prefs", async (c) => {
   const user = c.get("user");
-  const body = await c.req.json();
-  await c.env.USER_PREFS.put(user.sub, JSON.stringify(body));
+  const body = await c.req.json().catch(() => null);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return c.json({ ok: false, error: "Preferences must be an object" }, 400);
+  }
+  const text = JSON.stringify(body);
+  if (text.length > 16 * 1024) {
+    return c.json({ ok: false, error: "Preferences too large" }, 413);
+  }
+  await c.env.USER_PREFS.put(user.sub, text);
   return c.json({ ok: true });
 });
 
@@ -207,14 +229,16 @@ api.post("/observations", async (c) => {
   }
 
   const id =
-    typeof b.id === "string" && b.id.length <= 64 ? b.id : crypto.randomUUID();
+    typeof b.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(b.id)
+      ? b.id
+      : crypto.randomUUID();
   const region = typeof b.region === "string" ? b.region.slice(0, 120) : null;
   const latCoarse =
     typeof b.latCoarse === "number" ? Math.round(b.latCoarse * 10) / 10 : null;
   const lonCoarse =
     typeof b.lonCoarse === "number" ? Math.round(b.lonCoarse * 10) / 10 : null;
 
-  await c.env.DB.prepare(
+  const saved = await c.env.DB.prepare(
     `INSERT INTO observations
        (id, user_id, started_at, ended_at, region, lat_coarse, lon_coarse,
         entry_count, entries_json)
@@ -225,7 +249,8 @@ api.post("/observations", async (c) => {
        lat_coarse = excluded.lat_coarse,
        lon_coarse = excluded.lon_coarse,
        entry_count = excluded.entry_count,
-       entries_json = excluded.entries_json`,
+       entries_json = excluded.entries_json
+     WHERE observations.user_id = excluded.user_id`,
   )
     .bind(
       id,
@@ -239,6 +264,11 @@ api.post("/observations", async (c) => {
       JSON.stringify(entries),
     )
     .run();
+
+  // 0 rows changed: the id already belongs to someone else. Never overwrite it.
+  if (!saved.meta.changes) {
+    return c.json({ ok: false, error: "Observation id conflict" }, 409);
+  }
 
   return c.json({ ok: true, data: { id } }, 201);
 });
