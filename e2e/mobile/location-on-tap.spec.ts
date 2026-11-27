@@ -25,7 +25,7 @@ test.describe("location is asked on tap, not on load", () => {
     await gotoApp(page, "#/");
     await page.waitForTimeout(1500);
     await expect(page).not.toHaveURL(/#\/location/);
-    await expect(page.locator(".tonight-tagline")).toHaveText("What to look at tonight, and whether it will be clear.");
+    await expect(page.locator(".tonight-tagline")).toHaveText("A night-sky planner: planets and deep-sky objects for tonight, with the cloud forecast.");
     await expect(page.locator(".location-pill")).toHaveText("Showing Sydney. Change it");
     await page.locator(".location-pill").click();
     await expect(page).toHaveURL(/#\/location/);
