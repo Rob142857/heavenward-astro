@@ -113,7 +113,7 @@ export function renderHeader(container: HTMLElement, ctx: AppContext): void {
   // as a control rather than as decorative text.
   const loc = document.createElement("button");
   loc.type = "button";
-  // An unconfirmed location is the Greenwich fallback, not the user's. Since
+  // An unconfirmed location is the labelled Sydney default, not the user's. Since
   // every altitude, direction and visible-object list on screen is computed
   // from it, saying so plainly matters more than looking tidy — a viewer in
   // Australia silently given a +51° sky sees entirely the wrong stars.
@@ -121,7 +121,7 @@ export function renderHeader(container: HTMLElement, ctx: AppContext): void {
   loc.className = confirmed ? "location-pill" : "location-pill is-unconfirmed";
   loc.textContent = confirmed
     ? formatLocation(ctx.location)
-    : t("layout.locationUnknown");
+    : t("layout.locationDefault", { place: t("layout.defaultPlace") });
   // The accessible name must start with the visible text (WCAG 2.5.3, so a
   // voice-control user can say what they see); the explanation follows it.
   loc.setAttribute(

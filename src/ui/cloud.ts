@@ -28,6 +28,7 @@ export function paintCloudBlock(
   win: { start: number; end: number } | null,
   fmt: (ms: number) => string,
   zone: string | undefined,
+  place?: string,
 ): void {
   const hours = fc && win ? hoursInWindow(fc, win.start, win.end) : [];
   const sum = summariseHours(hours);
@@ -54,13 +55,16 @@ export function paintCloudBlock(
     parts.push(t("cloud.haze", { km: Math.max(0.1, Math.round(sum.minVis / 100) / 10) }));
   }
 
+  // The answer first, in words and large ("Cloudy tonight in Sydney"); the grid below is its detail.
+  const headline = t(`cloud.headline.${sum.verdict}`);
+  const verdictText = place ? t("cloud.headlinePlace", { headline, place }) : headline;
+
   el.hidden = false;
   el.innerHTML = `
-    <div class="cloud-head">
-      <h2 class="section-title cloud-title" id="cloud-title">${t("cloud.title")}</h2>
-      <span class="cloud-verdict cloud-${sum.verdict}">${t(`cloud.verdict.${sum.verdict}`)}</span>
-    </div>
+    <h2 class="section-title cloud-title" id="cloud-title">${t("cloud.title")}</h2>
+    <p class="cloud-verdict cloud-${sum.verdict}">${verdictText}</p>
     <p class="cloud-summary">${parts.join(" ")}</p>
+    <p class="cloud-note">${t("cloud.gridNote")}</p>
     <div class="cloud-grid-wrap">
       <table class="cloud-grid">
         <caption class="sr-only">${t("cloud.tableLabel")}</caption>
