@@ -3464,21 +3464,29 @@ details.detail-collapsible[open] > summary::after {
 .cloud-block[hidden] {
   display: none;
 }
-.cloud-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 .cloud-title {
   color: var(--gold);
   font-size: 0.85rem;
-  flex: 1 1 auto;
+  margin-bottom: 2px;
 }
+/* The verdict is the first answer on the page: large, in words. */
 .cloud-verdict {
-  font-size: 0.8rem;
+  margin: 0 0 2px;
+  font-size: 1.5rem;
+  line-height: 1.2;
   font-weight: 600;
   color: var(--text);
+}
+.cloud-note {
+  margin: 6px 0 4px;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+}
+.tonight-tagline {
+  margin: 6px 0 10px;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 .cloud-verdict.cloud-clear,
 .cloud-verdict.cloud-mostlyClear {
@@ -3486,7 +3494,7 @@ details.detail-collapsible[open] > summary::after {
 }
 .cloud-verdict.cloud-mostlyCloudy,
 .cloud-verdict.cloud-cloudy {
-  color: var(--text-dim);
+  color: var(--text);
 }
 .cloud-summary {
   margin: 2px 0 6px;

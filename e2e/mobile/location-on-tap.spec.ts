@@ -21,12 +21,14 @@ test.describe("location is asked on tap, not on load", () => {
     await expect(page.locator(".location-pill.is-unconfirmed")).toBeVisible();
   });
 
-  test("first open goes to the Location screen once, then not again", async ({ page }) => {
-    await gotoApp(page, "#/");
-    await expect(page).toHaveURL(/#\/location/, { timeout: 15_000 });
-    await expect(page.locator(".location-intro")).toBeVisible();
+  test("first open shows tonight's sky for Sydney, labelled, and the pill opens the Location screen", async ({ page }) => {
     await gotoApp(page, "#/");
     await page.waitForTimeout(1500);
     await expect(page).not.toHaveURL(/#\/location/);
+    await expect(page.locator(".tonight-tagline")).toHaveText("What to look at tonight, and whether it will be clear.");
+    await expect(page.locator(".location-pill")).toHaveText("Showing Sydney. Change it");
+    await page.locator(".location-pill").click();
+    await expect(page).toHaveURL(/#\/location/);
+    await expect(page.locator(".location-intro")).toBeVisible();
   });
 });

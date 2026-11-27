@@ -22,6 +22,7 @@ import { cloudOption, type CloudForecast } from "../engine/cloud.ts";
 import { fetchCloudForecast, forecastWithin } from "../services/weather.ts";
 import { paintCloudBlock } from "./cloud.ts";
 import { formatClock } from "../services/sky-time.js";
+import { isLocationConfirmed } from "../services/geolocation.js";
 import { savePrefs } from "../services/prefs.js";
 import { trackEvent } from "../services/analytics.js";
 import { navigate } from "./router.js";
@@ -56,13 +57,17 @@ export function renderTonightsBest(
   ctx: AppContext,
   now: Date,
   zone: string | undefined,
+  cloudSlot?: HTMLElement,
 ): void {
-  // "Is it clear?" sits above the list; hidden until a forecast covers tonight.
-  const cloudBlock = document.createElement("section");
-  cloudBlock.className = "cloud-block";
-  cloudBlock.setAttribute("aria-labelledby", "cloud-title");
-  cloudBlock.hidden = true;
-  container.appendChild(cloudBlock);
+  // "Is it clear?" is the first thing on Tonight (the caller's slot); hidden until a forecast covers tonight.
+  // Without a slot it sits above the list, as before.
+  const cloudBlock = cloudSlot ?? document.createElement("section");
+  if (!cloudSlot) {
+    cloudBlock.className = "cloud-block";
+    cloudBlock.setAttribute("aria-labelledby", "cloud-title");
+    cloudBlock.hidden = true;
+    container.appendChild(cloudBlock);
+  }
 
   const section = document.createElement("section");
   section.className = "best-section";
@@ -145,7 +150,7 @@ export function renderTonightsBest(
             cache?.key === key ? cache.result : rankTonightsBest(cands, ctx.location, now, opts);
           cache = { key, result };
           paintRows(list, status, when, result, opts, zone);
-          paintCloud(cloudBlock, fc, result, zone);
+          paintCloud(cloudBlock, fc, result, zone, isLocationConfirmed() ? undefined : t("layout.defaultPlace"));
         }, 0);
       })
       .catch(() => {
@@ -209,9 +214,10 @@ function paintCloud(
   fc: CloudForecast | null,
   result: BestResult,
   zone: string | undefined,
+  place?: string,
 ): void {
   const g = result.grid;
-  paintCloudBlock(el, fc, g.dark ?? g.night, (ms) => formatClock(new Date(ms), zone), zone);
+  paintCloudBlock(el, fc, g.dark ?? g.night, (ms) => formatClock(new Date(ms), zone), zone, place);
 }
 
 function typeLabel(row: BestRow): string {

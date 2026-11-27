@@ -3,7 +3,6 @@ import type { AppContext } from "./types.js";
 import {
   requestGPS,
   getSavedLocation,
-  firstLocationAsk,
   markLocationConfirmed,
 } from "./services/geolocation.js";
 import { loadPrefs } from "./services/prefs.js";
@@ -33,7 +32,9 @@ import { isSocialInAppBrowser } from "./services/browser.js";
 import { initI18n } from "./i18n/i18n.js";
 import { parseSkyLink } from "./services/deep-link.js";
 
-const DEFAULT_LOCATION = { lat: 51.48, lon: -0.01, elev: 0 }; // Greenwich
+// Sydney: shown (labelled "Showing Sydney. Change it") until the visitor sets their own place
+// or the browser already allows location. Marco (product owner) and Vesta, 27 Nov 2026.
+const DEFAULT_LOCATION = { lat: -33.87, lon: 151.21, elev: 58 };
 const SERVER_ROUTE_RELEASE_KEY = "heavenward-server-route-release";
 
 if (isServerHandledPath(window.location.pathname)) {
@@ -177,10 +178,8 @@ async function boot(): Promise<void> {
     // geolocation-on-start).
     void geolocationAlreadyGranted().then((granted) => {
       if (!granted) {
-        // First open with no location: show the Location screen once instead
-        // of a default (Greenwich) sky. Deep links to other pages are left alone.
-        const home = (window.location.hash === "" || window.location.hash === "#/") && window.location.pathname === "/";
-        if (home && firstLocationAsk()) replaceHash("#/location");
+        // First open with no location: show tonight's sky for the labelled Sydney default.
+        // The header pill ("Showing Sydney. Change it") opens the Location screen.
         reroute();
         return;
       }

@@ -1,3 +1,4 @@
+import { isLocationConfirmed } from "../services/geolocation.js";
 import type {
   AppContext,
   CelestialEvent,
@@ -111,9 +112,25 @@ export function renderTonight(container: HTMLElement, ctx: AppContext): void {
     isCurrentRender() && renderMarker.isConnected;
 
   const now = viewTime(ctx);
-  displayZone = viewZone(ctx);
+  // The labelled Sydney default prints Sydney clock times, not the visitor device clock (a London
+  // visitor must not see Sydney sunset in London time under "Cloudy tonight in Sydney").
+  displayZone = viewZone(ctx) ?? (isLocationConfirmed() ? undefined : "Australia/Sydney");
   const twilight = getTwilightTimes(ctx.location, now);
   currentNight = getNightWindow(ctx.location, now);
+
+  // One plain line on what this page is (Vesta and Marco, 27 Nov): true whatever place is showing.
+  const tagline = document.createElement("p");
+  tagline.className = "tonight-tagline";
+  tagline.textContent = t("tonight.tagline");
+  container.appendChild(tagline);
+
+  // The verdict comes first, in words ("Cloudy tonight in Sydney"); the hourly grid is its detail.
+  // Hidden until a forecast covers tonight; filled by renderTonightsBest.
+  const cloudSlot = document.createElement("section");
+  cloudSlot.className = "cloud-block";
+  cloudSlot.setAttribute("aria-labelledby", "cloud-title");
+  cloudSlot.hidden = true;
+  container.appendChild(cloudSlot);
 
   renderTwilightBar(container, twilight);
 
@@ -126,7 +143,7 @@ export function renderTonight(container: HTMLElement, ctx: AppContext): void {
 
   // Tonight's Best answers "what should I look at tonight?" first, day or
   // night: at 2 pm it is tonight's plan, not a "the Sun is up" wall.
-  renderTonightsBest(container, ctx, now, displayZone);
+  renderTonightsBest(container, ctx, now, displayZone, cloudSlot);
 
   // The full catalogue sits behind one tap. It is built only when opened,
   // which also spares every visit the cost of ~2,600 cards.
@@ -989,11 +1006,11 @@ function renderTwilightBar(container: HTMLElement, tw: TwilightTimes): void {
     <div class="twilight-summary">
       <div class="twilight-visual"></div>
       <div class="twilight-quick">
-        <span>☀↓ ${fmt(tw.sunset)}</span>
+        <span>${t("tonight.quickSunset")} ${fmt(tw.sunset)}</span>
         <span class="tw-sep">·</span>
-        <span>🌑 ${tw.nightDurationHours.toFixed(1)}h</span>
+        <span>${t("tonight.quickDark", { hours: tw.nightDurationHours.toFixed(1) })}</span>
         <span class="tw-sep">·</span>
-        <span>☀↑ ${fmt(tw.sunrise)}</span>
+        <span>${t("tonight.quickSunrise")} ${fmt(tw.sunrise)}</span>
       </div>
       <button class="twilight-toggle" aria-label="${t("tonight.twilightShowDetails")}" aria-expanded="false">▾</button>
     </div>

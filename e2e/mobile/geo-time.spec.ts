@@ -28,11 +28,11 @@ test.describe("geolocation", () => {
   test.describe("when location is denied", () => {
     test.use({ permissions: [] });
 
-    test("says the location is not set instead of showing Greenwich as yours", async ({ page, context }) => {
+    test("labels the Sydney default instead of showing it as yours", async ({ page, context }) => {
       await context.clearPermissions();
       await gotoApp(page, "#/");
       await expect(page.locator(".location-pill")).toHaveClass(/is-unconfirmed/, { timeout: 15_000 });
-      await expect(page.locator(".location-pill")).toHaveText("Set your location");
+      await expect(page.locator(".location-pill")).toHaveText("Showing Sydney. Change it");
     });
   });
 
