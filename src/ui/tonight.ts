@@ -26,6 +26,7 @@ import { navigate } from "./router.js";
 import { trackEvent, trackInsight } from "../services/analytics.js";
 import { savePrefs } from "../services/prefs.js";
 import { renderTonightsBest } from "./tonight-best.ts";
+import { renderDarkness } from "./darkness.ts";
 import { fetchAuroraStatus, type AuroraStatus } from "../services/aurora.js";
 import {
   CATEGORY_OPTIONS,
@@ -133,6 +134,13 @@ export function renderTonight(container: HTMLElement, ctx: AppContext): void {
   container.appendChild(cloudSlot);
 
   renderTwilightBar(container, twilight);
+
+  // Sky darkness (Bortle class) from the light-pollution atlas; draws nothing until real data answers.
+  const darknessSlot = document.createElement("div");
+  darknessSlot.className = "darkness-slot";
+  darknessSlot.hidden = true;
+  container.appendChild(darknessSlot);
+  void renderDarkness(darknessSlot, ctx, undefined, routeIsStillCurrent);
 
   // Reserved slot for the aurora banner so it always sits between the
   // twilight bar and the cards once the async NOAA fetch resolves.

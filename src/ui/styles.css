@@ -3560,3 +3560,29 @@ details.detail-collapsible[open] > summary::after {
   color: var(--text-muted, #9aa3b8);
   line-height: 1.5;
 }
+
+/* ── Sky darkness (Bortle class) ────────────────────── */
+.darkness-slot { margin: 6px 0 10px; }
+.darkness-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 999px; padding: 8px 14px; min-height: 44px; font: inherit; cursor: pointer;
+}
+.darkness-chip:hover, .darkness-chip:focus-visible { border-color: var(--gold); }
+.darkness-k, .darkness-est { color: var(--text-dim); font-size: 0.85em; }
+.darkness-i { color: var(--gold); }
+.darkness-modal { width: min(720px, 100%); }
+.darkness-intro, .darkness-mine, .darkness-source { margin: 0; color: var(--text-dim); font-size: 0.9rem; }
+.darkness-scroll { overflow-x: auto; }
+.darkness-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 0; }
+.darkness-table th, .darkness-table td { text-align: left; vertical-align: top; padding: 8px 8px; border-bottom: 1px solid var(--border); }
+.darkness-table thead th { color: var(--text-dim); font-weight: 500; font-size: 0.8rem; }
+.darkness-sees { color: var(--text-dim); }
+.darkness-here { background: rgba(255, 193, 7, 0.1); }
+.darkness-you { display: block; width: max-content; font-size: 0.7rem; color: var(--gold); border: 1px solid var(--gold); border-radius: 999px; padding: 0 6px; margin-top: 4px; font-weight: 500; white-space: nowrap; }
+.darkness-meta { display: block; margin-top: 4px; font-size: 0.78rem; color: var(--gold-light); }
+.dk-wide { display: none; }
+@media (min-width: 640px) {
+  .dk-wide { display: table-cell; }
+  .darkness-meta { display: none; }
+}
