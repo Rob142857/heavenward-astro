@@ -66,7 +66,8 @@ export function openDarknessTable(current: number, sqm: number, opener?: HTMLEle
       <div class="darkness-scroll"><table class="darkness-table">
         <thead><tr><th scope="col">${t("darkness.colClass")}</th><th scope="col">${t("darkness.colSees")}</th><th scope="col" class="dk-wide">${t("darkness.colSqm")}</th><th scope="col" class="dk-wide">${t("darkness.colNelm")}</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
-      <p class="darkness-source">${t("darkness.source", { name: DARKNESS_SOURCE.name, credit: DARKNESS_SOURCE.credit, licence: DARKNESS_SOURCE.licence })}</p>
+      <p class="darkness-source">${t("darkness.source", { name: DARKNESS_SOURCE.name })}</p>
+      <p class="darkness-source">${t("darkness.credit", { licence: DARKNESS_SOURCE.licence })}</p>
     </div></div>`;
   document.body.appendChild(backdrop);
   const close = () => {

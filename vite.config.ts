@@ -95,7 +95,7 @@ export default defineConfig({
         // The AI sky guide's runtime and worker (~12 MB, used only after a person
         // opts in) are cached on first use (see runtimeCaching), not downloaded on
         // every first visit and every update.
-        globIgnores: ["**/node_modules/**", "_routes.json", "_headers", "_redirects", "assets/lib-*.js", "assets/webllm-worker-*.js"],
+        globIgnores: ["**/node_modules/**", "_routes.json", "_headers", "_redirects", "assets/lib-*.js", "assets/webllm-worker-*.js", "data/darkness/**"],
         maximumFileSizeToCacheInBytes: 7 * 1024 * 1024, // WebLLM worker/runtime chunks are large
         skipWaiting: true,
         clientsClaim: true,
@@ -108,6 +108,18 @@ export default defineConfig({
           /^\/cdn-cgi\/access(?:\/|$)/,
         ],
         runtimeCaching: [
+          {
+            // Sky-darkness grid (index + 40 KB tiles): fetched only for the places a person looks at,
+            // then served from cache, also offline. Refreshed in the background when the grid is rebuilt.
+            urlPattern: ({ url, sameOrigin }: { url: URL; sameOrigin: boolean }) =>
+              sameOrigin && url.pathname.startsWith("/data/darkness/"),
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "darkness-grid",
+              expiration: { maxEntries: 120, maxAgeSeconds: 86400 * 90 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             // WebLLM runtime and its worker; fetched on first use of the AI
             // sky guide, then served from cache (also offline).
